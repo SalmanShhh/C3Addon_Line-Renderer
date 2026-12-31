@@ -67,7 +67,7 @@ const ROUND_JOIN_STEPS_PER_QUARTER = 4;
 const ROUND_JOIN_MAX_STEPS = ROUND_JOIN_STEPS_PER_QUARTER * 2;
 // Miter length limit as a multiple of the half-width (miter -> bevel fallback,
 // and the cap on how far the inner vertex may slide toward the corner).
-const MITER_LIMIT = 4;
+export const MITER_LIMIT = 4;
 // Turns below this angle (radians) are treated as straight.
 const JOIN_EPSILON = 1e-3;
 const DEFAULT_UP = { x: 0, y: 0, z: 1 };

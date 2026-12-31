@@ -39,19 +39,14 @@ export const files = {
   cordovaResourceFiles: [],
 };
 
-// Folder ids -> category names shown in the Construct event editor.
+// Folder ids -> category names shown in the Construct event editor. Projects
+// store ACE ids, not categories, so ACEs can move between folders freely.
 export const aceCategories = {
-  Setup: "Points",
-  Point_Control: "Points",
-  Path_Building: "Lines & paths",
-  Object_Following: "Objects",
-  Coordinate_Space: "Co-ordinates",
-  Distortion: "Wave",
-  Appearance: "Appearance",
-  Performance: "Performance",
-  Events: "Line",
-  State_Checks: "Line",
-  Values: "Line",
+  Line: "Line",
+  Points: "Points",
+  Pin: "Pin to objects",
+  Wave: "Wave",
+  Advanced: "Advanced",
 };
 
 export const info = {
@@ -77,6 +72,8 @@ export const info = {
   },
 };
 
+// COMPATIBILITY: the addon is live. Never rename a property/ACE/param/combo item
+// id, and only append combo items. Names and descriptions are free to change.
 // NOTE: the runtime reads these by index in src/runtime/instance.js
 // (_getInitProperties()). Keep the order in sync when adding/removing entries.
 // "Enabled" must always stay LAST, like the built-in behaviors.
@@ -95,7 +92,7 @@ export const properties = [
       minValue: 2,
     },
     name: "Initial point count",
-    desc: "The number of points the line starts with. They are spread across the object so it initially looks unchanged.",
+    desc: "The number of points the line starts with, spread evenly along the object. Actions can add more.",
   },
   {
     type: PROPERTY_TYPE.COMBO,
@@ -109,8 +106,8 @@ export const properties = [
         { square: "Square" },
       ],
     },
-    name: "End caps",
-    desc: "The shape of the start and end of the line. None cuts off at the end point; Square and Round extend by half the thickness.",
+    name: "Ends",
+    desc: "The shape of both ends of the line. Round and Square extend past the end point by half the thickness; None stops at it.",
   },
   {
     type: PROPERTY_TYPE.COMBO,
@@ -120,12 +117,12 @@ export const properties = [
       interpolatable: false,
       items: [
         { flat: "Flat" },
-        { billboard: "Billboard" },
+        { billboard: "Face camera" },
         { up_vector: "Up vector" },
       ],
     },
-    name: "Facing",
-    desc: "How the width of the line is oriented in 3D. Flat stays in the layout plane, Billboard faces the camera, Up vector follows the up vector.",
+    name: "3D facing",
+    desc: "Which way a flat line faces in 3D. Leave as Flat for 2D. Face camera always turns to the 3D camera; Up vector stands the line perpendicular to an up direction.",
   },
   {
     type: PROPERTY_TYPE.CHECK,
@@ -134,8 +131,8 @@ export const properties = [
       initialValue: true,
       interpolatable: false,
     },
-    name: "Auto-fit to line",
-    desc: "Absolute co-ordinate space only: after each update, size the object to the unrolled line (length by thickness) at the line's centre. This makes a Tiled Background tile at its own image scale and scroll with its own image offset.",
+    name: "Fit object to line",
+    desc: "Resize the object to match the line, so a Tiled Background repeats evenly along it. Leave enabled for most lines.",
   },
   {
     type: PROPERTY_TYPE.COMBO,
@@ -145,13 +142,13 @@ export const properties = [
       interpolatable: false,
       items: [
         { simple: "Simple" },
-        { miter: "Miter" },
-        { bevel: "Bevel" },
+        { miter: "Sharp" },
+        { bevel: "Cut off" },
         { round: "Round" },
       ],
     },
-    name: "Joins",
-    desc: "How corners between segments are drawn. Simple is cheapest but thins at corners, Miter is sharp, Bevel is chipped, Round is rounded.",
+    name: "Corners",
+    desc: "How corners between points are drawn. Simple is the fastest, but sharp corners look thinner.",
   },
   {
     type: PROPERTY_TYPE.INTEGER,
@@ -162,8 +159,8 @@ export const properties = [
       minValue: 2,
       maxValue: 32,
     },
-    name: "Cross-section points",
-    desc: "The number of points around the line. 2 draws a flat ribbon; 3 or more draws a 3D tube (joins become Simple).",
+    name: "Sides",
+    desc: "2 is a flat line. 3 to 32 is a 3D tube with that many sides (corners are always Simple).",
   },
   {
     type: PROPERTY_TYPE.CHECK,

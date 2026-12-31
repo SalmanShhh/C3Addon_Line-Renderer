@@ -21,6 +21,7 @@ import {
   textureDistanceAt,
   toFiniteNumber,
   transformRelativePoint,
+  MITER_LIMIT,
 } from "../shared/meshstrokeShared.js";
 
 // Hard cap on host mesh vertices (columns x rows) so a runaway point count or
@@ -121,6 +122,8 @@ export default function (parentClass) {
       // the user changes the object's height so the rope thickness can follow.
       this._fitWidth = 0;
       this._fitHeight = 0;
+      // Until the line is drawn once, a changed object height sets its thickness.
+      this._firstDrawPending = true;
       // Size of the mesh currently created on the host (0 columns = none).
       this._hostMeshColumns = 0;
       this._hostMeshRows = 0;
@@ -647,12 +650,16 @@ export default function (parentClass) {
         return fallback();
       }
 
+      // 3D Model nodes can be given as nodeType, or as a "bone" / "mesh" face
+      // (how Pin point to object stores them on a pinned point).
+      const nodeType =
+        opts.nodeType ?? (opts.face === "bone" || opts.face === "mesh" ? opts.face : null);
       let result = null;
       try {
-        if (opts.nodeType) {
+        if (nodeType) {
           // 3D Model node: only the node API is meaningful here.
           if (typeof target.getNodeWorldTransform === "function") {
-            const t = target.getNodeWorldTransform(opts.nodeType, opts.name, "offset");
+            const t = target.getNodeWorldTransform(nodeType, String(opts.name ?? ""), "offset");
             if (t && Number.isFinite(t.x) && Number.isFinite(t.y)) {
               result = [t.x, t.y, toFiniteNumber(t.z, 0)];
             }
@@ -711,6 +718,7 @@ export default function (parentClass) {
 
       this._built = built;
       this._meshDirty = false;
+      this._firstDrawPending = false;
       this._meshRebuildCount += 1;
       this._lastTickRebuilt = true;
       this._lastLineLength = built.lineLength;
@@ -814,6 +822,10 @@ export default function (parentClass) {
     // a tween), scale every point's height by the same factor so the rope
     // thickness follows the object, like resizing a plain Tiled Background.
     _adoptHostHeight() {
+      if (this._firstDrawPending) {
+        this._adoptInitialHostHeight();
+        return;
+      }
       if (!this._autoFit || this._coordSpace !== "absolute" || !(this._fitHeight > 0)) {
         return;
       }
@@ -827,6 +839,29 @@ export default function (parentClass) {
       }
       this._defaultWidth *= factor;
       this._fitHeight = height;
+      this._markMeshDirty();
+    }
+
+    // Before the first draw (e.g. Set height in On start of layout) there is no
+    // fitted height to compare with, so compare with the height at creation.
+    // Points given their own height by an action keep it.
+    _adoptInitialHostHeight() {
+      if (!this._autoFit || this._coordSpace !== "absolute") {
+        return;
+      }
+      const height = Math.abs(safeDimension(this.instance?.height, this._relativeBaseHeight));
+      const previousWidth = this._defaultWidth;
+      const nextWidth = height * 0.5;
+      if (Math.abs(nextWidth - previousWidth) < 1e-6) {
+        return;
+      }
+      for (const point of this._points) {
+        if (Math.abs(point.width - previousWidth) < 1e-6) {
+          point.width = nextWidth;
+        }
+      }
+      this._defaultWidth = nextWidth;
+      this._relativeBaseHeight = height;
       this._markMeshDirty();
     }
 
@@ -1086,24 +1121,47 @@ export default function (parentClass) {
     // Culling
     // ---------------------------------------------------------------------
 
+    // Decide from where the points are NOW, not from the last drawn mesh: a paused
+    // line is not redrawn, so its drawn bounds would never show it coming back.
     _shouldCull() {
       const inst = this.instance;
-      if (!this._built?.bounds) {
-        return inst?.isOnScreen === false;
-      }
-
       const viewport = this._getViewportRect();
       if (!viewport) {
         return inst?.isOnScreen === false;
       }
 
-      const bounds = this._built.bounds;
-      return (
+      const isOutside = (bounds) =>
         bounds.right < viewport.left ||
         bounds.left > viewport.right ||
         bounds.bottom < viewport.top ||
-        bounds.top > viewport.bottom
-      );
+        bounds.top > viewport.bottom;
+
+      if (!isOutside(this._getPointBounds())) {
+        return false;
+      }
+      if (!this._meshDirty) {
+        return true;
+      }
+      // The line has just left the screen. Redraw it once more if its old shape
+      // (or the plain object, before the first draw) can still be seen.
+      return this._built?.bounds && this._coordSpace !== "relative"
+        ? isOutside(this._built.bounds)
+        : inst?.isOnScreen === false;
+    }
+
+    // Layout bounds of the current points, padded for thickness (corners reach at
+    // most MITER_LIMIT half-widths) and the wave.
+    _getPointBounds() {
+      const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+      for (let index = 0; index < this._points.length; index++) {
+        const { x, y, width } = this._getWorldPoint(index);
+        const pad = Math.max(0, width) * MITER_LIMIT + this._waveMagnitude;
+        bounds.left = Math.min(bounds.left, x - pad);
+        bounds.top = Math.min(bounds.top, y - pad);
+        bounds.right = Math.max(bounds.right, x + pad);
+        bounds.bottom = Math.max(bounds.bottom, y + pad);
+      }
+      return bounds;
     }
 
     _getViewportRect() {
@@ -1419,6 +1477,8 @@ export default function (parentClass) {
     }
 
     _saveToJson() {
+      // A Set height earlier in this tick has not reached the points yet.
+      this._adoptHostHeight();
       return {
         version: 2,
         enabled: this._enabled,
@@ -1426,6 +1486,8 @@ export default function (parentClass) {
         coordSpace: this._coordSpace,
         relativeBaseWidth: this._relativeBaseWidth,
         relativeBaseHeight: this._relativeBaseHeight,
+        defaultWidth: this._defaultWidth,
+        fitHeight: this._fitHeight,
         distortPhase: this._distortPhase,
         waveMagnitude: this._waveMagnitude,
         wavelength: this._wavelength,
@@ -1462,7 +1524,8 @@ export default function (parentClass) {
       this._waveMovement = getComboKey(o?.waveMovement, DISTORT_AXIS_KEYS, this._waveMovement);
       this._waveShape = getComboKey(o?.waveShape, WAVE_SHAPE_KEYS, this._waveShape);
       this._distortResolution = Math.max(1, Math.floor(toFiniteNumber(o?.distortResolution, this._distortResolution)));
-      this._defaultWidth = Math.abs(this._relativeBaseHeight) * 0.5;
+      // Savegames made before 2.2 have no defaultWidth.
+      this._defaultWidth = Math.max(0, toFiniteNumber(o?.defaultWidth, Math.abs(this._relativeBaseHeight) * 0.5));
       this._endCapStyle = getComboKey(o?.endCapStyle, END_CAP_KEYS, this._endCapStyle);
       this._joinStyle = getComboKey(o?.joinStyle, JOIN_STYLE_KEYS, this._joinStyle);
       this._crossSection = this._clampCrossSection(o?.crossSection ?? this._crossSection);
@@ -1491,10 +1554,11 @@ export default function (parentClass) {
       this._hostMeshColumns = 0;
       this._hostMeshRows = 0;
       this._fitWidth = 0;
-      this._fitHeight = 0;
+      this._fitHeight = Math.max(0, toFiniteNumber(o?.fitHeight, 0));
       this._built = null;
       this._lastTransformSig = null;
       this._hostReady = !!this.instance;
+      this._firstDrawPending = false; // the saved points already have their thickness
       if (!this._enabled) {
         try {
           this._getMeshApi()?.release?.();

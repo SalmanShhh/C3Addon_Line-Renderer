@@ -8,26 +8,20 @@
         "description": "Draw a Sprite or Tiled Background as a line, rope or beam along a path of points using mesh distortion, in 2D or 3D.",
         "help-url": "https://www.construct.net",
         "aceCategories": {
-          "Appearance": "Appearance",
-          "Coordinate_Space": "Co-ordinates",
-          "Distortion": "Wave",
-          "Object_Following": "Objects",
-          "Path_Building": "Lines & paths",
-          "Performance": "Performance",
-          "Point_Control": "Points",
-          "Setup": "Points",
-          "Events": "Line",
-          "State_Checks": "Line",
-          "Values": "Line"
+          "Advanced": "Advanced",
+          "Line": "Line",
+          "Pin": "Pin to objects",
+          "Points": "Points",
+          "Wave": "Wave"
         },
         "properties": {
           "initialPointCount": {
             "name": "Initial point count",
-            "desc": "The number of points the line starts with. They are spread across the object so it initially looks unchanged."
+            "desc": "The number of points the line starts with, spread evenly along the object. Actions can add more."
           },
           "endCapStyle": {
-            "name": "End caps",
-            "desc": "The shape of the start and end of the line. None cuts off at the end point; Square and Round extend by half the thickness.",
+            "name": "Ends",
+            "desc": "The shape of both ends of the line. Round and Square extend past the end point by half the thickness; None stops at it.",
             "items": {
               "round": "Round",
               "flat": "None",
@@ -35,31 +29,31 @@
             }
           },
           "ribbonFacing": {
-            "name": "Facing",
-            "desc": "How the width of the line is oriented in 3D. Flat stays in the layout plane, Billboard faces the camera, Up vector follows the up vector.",
+            "name": "3D facing",
+            "desc": "Which way a flat line faces in 3D. Leave as Flat for 2D. Face camera always turns to the 3D camera; Up vector stands the line perpendicular to an up direction.",
             "items": {
               "flat": "Flat",
-              "billboard": "Billboard",
+              "billboard": "Face camera",
               "up_vector": "Up vector"
             }
           },
           "autoFit": {
-            "name": "Auto-fit to line",
-            "desc": "Absolute co-ordinate space only: after each update, size the object to the unrolled line (length by thickness) at the line's centre. This makes a Tiled Background tile at its own image scale and scroll with its own image offset."
+            "name": "Fit object to line",
+            "desc": "Resize the object to match the line, so a Tiled Background repeats evenly along it. Leave enabled for most lines."
           },
           "joinStyle": {
-            "name": "Joins",
-            "desc": "How corners between segments are drawn. Simple is cheapest but thins at corners, Miter is sharp, Bevel is chipped, Round is rounded.",
+            "name": "Corners",
+            "desc": "How corners between points are drawn. Simple is the fastest, but sharp corners look thinner.",
             "items": {
               "simple": "Simple",
-              "miter": "Miter",
-              "bevel": "Bevel",
+              "miter": "Sharp",
+              "bevel": "Cut off",
               "round": "Round"
             }
           },
           "crossSection": {
-            "name": "Cross-section points",
-            "desc": "The number of points around the line. 2 draws a flat ribbon; 3 or more draws a 3D tube (joins become Simple)."
+            "name": "Sides",
+            "desc": "2 is a flat line. 3 to 32 is a 3D tube with that many sides (corners are always Simple)."
           },
           "enabled": {
             "name": "Enabled",
@@ -67,72 +61,14 @@
           }
         },
         "actions": {
-          "SetFacing": {
-            "list-name": "Set facing",
-            "display-text": "Set {my} facing to {0} with ({1}, {2}, {3})",
-            "description": "Set how the line width is oriented in 3D. Flat stays in the layout plane. Billboard faces the camera: X, Y, Z give a camera position, or all 0 to use the 3D Camera object. Up vector follows the up direction given by X, Y, Z.",
-            "params": {
-              "facing": {
-                "name": "Facing",
-                "desc": "Flat, Billboard or Up vector.",
-                "items": {
-                  "flat": "Flat",
-                  "billboard": "Billboard",
-                  "up_vector": "Up vector"
-                }
-              },
-              "x": {
-                "name": "X",
-                "desc": "Camera X (Billboard) or up vector X (Up vector)."
-              },
-              "y": {
-                "name": "Y",
-                "desc": "Camera Y (Billboard) or up vector Y (Up vector)."
-              },
-              "z": {
-                "name": "Z",
-                "desc": "Camera Z elevation (Billboard; all 0 = automatic) or up vector Z (Up vector)."
-              }
-            }
-          },
-          "SetLineStyle": {
-            "list-name": "Set line style",
-            "display-text": "Set {my} line style to end caps {0}, joins {1}, cross-section points {2}",
-            "description": "Set the shape of the line ends, how corners are drawn, and the number of points around the line (2 = flat ribbon, 3 or more = 3D tube).",
-            "params": {
-              "caps": {
-                "name": "End caps",
-                "desc": "None cuts off at the end point; Square and Round extend by half the thickness.",
-                "items": {
-                  "round": "Round",
-                  "flat": "None",
-                  "square": "Square"
-                }
-              },
-              "joins": {
-                "name": "Joins",
-                "desc": "Simple, Miter, Bevel or Round corners.",
-                "items": {
-                  "simple": "Simple",
-                  "miter": "Miter",
-                  "bevel": "Bevel",
-                  "round": "Round"
-                }
-              },
-              "crossSection": {
-                "name": "Cross-section points",
-                "desc": "Points around the line: 2 for a flat ribbon, 3 to 32 for a tube."
-              }
-            }
-          },
           "SetAutoFit": {
-            "list-name": "Set auto-fit to line",
-            "display-text": "Set {my} auto-fit to line {0}",
-            "description": "Enable or disable sizing the object to the unrolled line (texture length by thickness) after each update (absolute co-ordinate space only).",
+            "list-name": "Set fit object to line",
+            "display-text": "Set {my} fit object to line {0}",
+            "description": "Enable or disable resizing the object to match the line, which keeps a Tiled Background tiling evenly. Only used with layout co-ordinates.",
             "params": {
               "state": {
                 "name": "State",
-                "desc": "Whether auto-fit is enabled.",
+                "desc": "Whether the object is resized to match the line.",
                 "items": {
                   "disabled": "Disabled",
                   "enabled": "Enabled"
@@ -141,173 +77,75 @@
             }
           },
           "SetCoordSpace": {
-            "list-name": "Set co-ordinate space",
-            "display-text": "Set {my} co-ordinate space to {0}",
-            "description": "Set whether points are in layout co-ordinates (absolute) or relative to the object (relative).",
+            "list-name": "Set point co-ordinates",
+            "display-text": "Set {my} point co-ordinates to {0}",
+            "description": "Choose whether points are placed on the layout, or relative to the object so the line moves with it.",
             "params": {
               "space": {
-                "name": "Co-ordinate space",
-                "desc": "Absolute uses layout co-ordinates. Relative uses co-ordinates relative to the object's position, angle and size.",
+                "name": "Co-ordinates",
+                "desc": "Layout is the default. Relative to object makes the line move, rotate and resize with the object.",
                 "items": {
-                  "absolute": "Absolute",
-                  "relative": "Relative"
+                  "absolute": "Layout",
+                  "relative": "Relative to object"
                 }
               }
             }
           },
-          "SetWave": {
-            "list-name": "Set wave",
-            "display-text": "Set {my} wave to magnitude {0}, wavelength {1}, period {2}, {3}, {4}",
-            "description": "Set the wave that ripples the line: how far points move, the length of one wave, seconds per cycle, the direction points are pushed, and the wave shape.",
+          "SetFacing": {
+            "list-name": "Set 3D facing",
+            "display-text": "Set {my} 3D facing to {0} ({1}, {2}, {3})",
+            "description": "Set which way a flat line faces in 3D. Not needed in 2D.",
             "params": {
-              "magnitude": {
-                "name": "Magnitude",
-                "desc": "How far points are pushed, in pixels. 0 turns the wave off."
-              },
-              "wavelength": {
-                "name": "Wavelength",
-                "desc": "The length of one full wave along the line, in pixels."
-              },
-              "period": {
-                "name": "Period",
-                "desc": "Seconds for one full cycle. The wave travels one wavelength per period; 0 keeps it still, negative reverses it."
-              },
-              "movement": {
-                "name": "Movement",
-                "desc": "The direction points are pushed in.",
+              "facing": {
+                "name": "Facing",
+                "desc": "Flat lies on the layout. Face camera always turns to the 3D camera. Up vector stands perpendicular to a direction you choose.",
                 "items": {
-                  "x_only": "Horizontal",
-                  "y_only": "Vertical",
-                  "both": "Horizontal and vertical",
-                  "perpendicular": "Across the line",
-                  "z_only": "Z elevation"
+                  "flat": "Flat",
+                  "billboard": "Face camera",
+                  "up_vector": "Up vector"
                 }
               },
-              "shape": {
-                "name": "Wave",
-                "desc": "The wave shape.",
-                "items": {
-                  "sine": "Sine",
-                  "triangle": "Triangle",
-                  "sawtooth": "Sawtooth",
-                  "reverse_sawtooth": "Reverse sawtooth",
-                  "square": "Square"
-                }
+              "x": {
+                "name": "X",
+                "desc": "For Up vector, the X of the up direction. For Face camera, leave X, Y and Z at 0 to use the 3D Camera object, or enter a camera position."
+              },
+              "y": {
+                "name": "Y",
+                "desc": "The Y of the up direction or camera position."
+              },
+              "z": {
+                "name": "Z",
+                "desc": "The Z of the up direction or camera position."
               }
             }
           },
-          "SetWaveMagnitude": {
-            "list-name": "Set wave magnitude",
-            "display-text": "Set {my} wave magnitude to {0}",
-            "description": "Set how far the wave pushes points, in pixels. 0 turns the wave off; animate it to fade a wave in or out.",
+          "SetPerformance": {
+            "list-name": "Set performance",
+            "display-text": "Set {my} performance to {0} maximum points, wave detail {1}, pause when off-screen {2}",
+            "description": "Set how much detail the line is drawn with. Raise the wave detail if a wave looks jagged.",
             "params": {
-              "magnitude": {
-                "name": "Magnitude",
-                "desc": "How far points are pushed, in pixels."
-              }
-            }
-          },
-          "PinPointsToObjects": {
-            "list-name": "Pin points to objects",
-            "display-text": "Pin {my} points to {0} instances ({1})",
-            "description": "Replace all points with one per picked instance of an object (in picking order) and, when pinned, keep each point following its instance every tick.",
-            "params": {
-              "object": {
-                "name": "Object",
-                "desc": "The object whose picked instances become the points. At least two instances are needed."
+              "maxPoints": {
+                "name": "Maximum points",
+                "desc": "The most points to draw the line with, or 0 for no limit."
               },
-              "mode": {
-                "name": "Mode",
-                "desc": "Pinned keeps following the instances every tick. Once only sets the points now.",
+              "waveResolution": {
+                "name": "Wave detail",
+                "desc": "How many steps to draw between each pair of points. 1 is the fastest; use more for a smooth wave."
+              },
+              "culling": {
+                "name": "Pause when off-screen",
+                "desc": "Stop updating the line while it is off-screen.",
                 "items": {
-                  "pinned": "Pinned",
-                  "once": "Once"
+                  "disabled": "Disabled",
+                  "enabled": "Enabled"
                 }
-              }
-            }
-          },
-          "PinPointToObject": {
-            "list-name": "Pin point to object",
-            "display-text": "Pin {my} point {0} to {1} image point {2} on face {3} ({4})",
-            "description": "Move a point to an image point of the first picked instance (with its Z elevation) and, when pinned, keep following it every tick. Setting a point past the end adds points up to it.",
-            "params": {
-              "index": {
-                "name": "Index",
-                "desc": "The zero-based index of the point."
-              },
-              "object": {
-                "name": "Object",
-                "desc": "The object to pin the point to."
-              },
-              "imagePoint": {
-                "name": "Image point",
-                "desc": "The image point name or number to follow (0 is the origin)."
-              },
-              "face": {
-                "name": "Face",
-                "desc": "For 3D shapes, the face the image point is on. None for other objects.",
-                "items": {
-                  "none": "None",
-                  "back": "Back",
-                  "front": "Front",
-                  "left": "Left",
-                  "right": "Right",
-                  "top": "Top",
-                  "bottom": "Bottom"
-                }
-              },
-              "mode": {
-                "name": "Mode",
-                "desc": "Pinned keeps following the instance every tick. Once only moves the point now.",
-                "items": {
-                  "pinned": "Pinned",
-                  "once": "Once"
-                }
-              }
-            }
-          },
-          "SetPointToNode": {
-            "list-name": "Set point to 3D model node",
-            "display-text": "Set {my} point {0} to {2} node {3} of {1}",
-            "description": "Move a point to the position of a mesh or bone node of the first picked 3D model instance, including its Z elevation.",
-            "params": {
-              "index": {
-                "name": "Index",
-                "desc": "The zero-based index of the point."
-              },
-              "object": {
-                "name": "Object",
-                "desc": "The 3D model object to take the node from."
-              },
-              "nodeType": {
-                "name": "Node type",
-                "desc": "Whether the node name refers to a mesh or a bone.",
-                "items": {
-                  "mesh": "Mesh",
-                  "bone": "Bone"
-                }
-              },
-              "name": {
-                "name": "Node name",
-                "desc": "The name of the node."
-              }
-            }
-          },
-          "UnpinPoint": {
-            "list-name": "Unpin point",
-            "display-text": "Unpin {my} point {0}",
-            "description": "Stop a point following its pinned instance (the point keeps its position). Use -1 to unpin all points.",
-            "params": {
-              "index": {
-                "name": "Index",
-                "desc": "The zero-based index of the point, or -1 for all points."
               }
             }
           },
           "SetArc": {
             "list-name": "Set arc",
             "display-text": "Set {my} arc at ({0}, {1}) radius {2} from {3} to {4} degrees with {5} segments",
-            "description": "Replace all points with an arc around a position.",
+            "description": "Draw an arc or circle around a position. Replaces all existing points.",
             "params": {
               "cx": {
                 "name": "Center X",
@@ -331,14 +169,14 @@
               },
               "segments": {
                 "name": "Segments",
-                "desc": "The number of straight segments used for the arc."
+                "desc": "The number of straight segments that make up the arc. More is smoother."
               }
             }
           },
           "SetBezierCurve": {
             "list-name": "Set bezier curve",
             "display-text": "Set {my} bezier curve from ({0}, {1}) via ({2}, {3}) and ({4}, {5}) to ({6}, {7}) with {8} segments",
-            "description": "Replace all points with a cubic bezier curve.",
+            "description": "Draw a curve between two positions, pulled towards two control points. Replaces all existing points.",
             "params": {
               "x1": {
                 "name": "Start X",
@@ -374,14 +212,29 @@
               },
               "segments": {
                 "name": "Segments",
-                "desc": "The number of straight segments used for the curve."
+                "desc": "The number of straight segments that make up the curve. More is smoother."
+              }
+            }
+          },
+          "SetEnabled": {
+            "list-name": "Set enabled",
+            "display-text": "Set {my} {0}",
+            "description": "Enable or disable the line. While disabled, the object is drawn as normal.",
+            "params": {
+              "state": {
+                "name": "State",
+                "desc": "Whether the line is enabled.",
+                "items": {
+                  "disabled": "Disabled",
+                  "enabled": "Enabled"
+                }
               }
             }
           },
           "SetLine": {
             "list-name": "Set line",
             "display-text": "Set {my} line from ({0}, {1}, {2}) to ({3}, {4}, {5})",
-            "description": "Replace all points with a straight line between two positions.",
+            "description": "Draw a straight line between two positions. Replaces all existing points.",
             "params": {
               "x1": {
                 "name": "Start X",
@@ -393,7 +246,7 @@
               },
               "z1": {
                 "name": "Start Z elevation",
-                "desc": "The Z elevation of the start of the line."
+                "desc": "The Z elevation of the start of the line. Leave at 0 for 2D."
               },
               "x2": {
                 "name": "End X",
@@ -405,98 +258,147 @@
               },
               "z2": {
                 "name": "End Z elevation",
-                "desc": "The Z elevation of the end of the line."
+                "desc": "The Z elevation of the end of the line. Leave at 0 for 2D."
+              }
+            }
+          },
+          "SetLineStyle": {
+            "list-name": "Set line style",
+            "display-text": "Set {my} line style to {0} ends, {1} corners, {2} sides",
+            "description": "Set how the ends and corners of the line look, and whether it is a flat line or a 3D tube.",
+            "params": {
+              "caps": {
+                "name": "Ends",
+                "desc": "The shape of both ends. Round and Square extend past the end point by half the thickness; None stops at it.",
+                "items": {
+                  "round": "Round",
+                  "flat": "None",
+                  "square": "Square"
+                }
+              },
+              "joins": {
+                "name": "Corners",
+                "desc": "How corners between points are drawn. Simple is the fastest, but sharp corners look thinner.",
+                "items": {
+                  "simple": "Simple",
+                  "miter": "Sharp",
+                  "bevel": "Cut off",
+                  "round": "Round"
+                }
+              },
+              "crossSection": {
+                "name": "Sides",
+                "desc": "2 is a flat line. 3 to 32 is a 3D tube with that many sides."
               }
             }
           },
           "SmoothLine": {
             "list-name": "Smooth line",
-            "display-text": "Smooth {my} line with {0} subdivisions",
-            "description": "Replace the points with a smooth curve passing through them.",
+            "display-text": "Smooth {my} line with {0} segments between points",
+            "description": "Turn the line into a smooth curve through its current points. Run it once: each use adds more points.",
             "params": {
               "subdivisions": {
-                "name": "Subdivisions",
-                "desc": "The number of points added between each pair of existing points."
+                "name": "Segments between points",
+                "desc": "The number of straight segments drawn between each pair of existing points. More is smoother."
               }
             }
           },
-          "SetPerformance": {
-            "list-name": "Set performance",
-            "display-text": "Set {my} maximum drawn points {0}, wave resolution {1}, off-screen culling {2}",
-            "description": "Limit how many points are used to draw the line (0 = all), set how many mesh steps each segment is split into for the wave, and whether updates are skipped while the line is off-screen.",
+          "PinPointsToObjects": {
+            "list-name": "Pin points to objects",
+            "display-text": "Pin {my} points to every {0} ({1})",
+            "description": "Draw the line through every picked instance of an object, in order. Replaces all existing points.",
             "params": {
-              "maxPoints": {
-                "name": "Maximum drawn points",
-                "desc": "The maximum number of points used to draw the line, or 0 for all."
+              "object": {
+                "name": "Object",
+                "desc": "The object to draw the line through. At least two instances must be picked."
               },
-              "waveResolution": {
-                "name": "Wave resolution",
-                "desc": "Mesh steps per segment (at least 1). Use more for a smooth wave on long segments."
-              },
-              "culling": {
-                "name": "Off-screen culling",
-                "desc": "Skip updating the line while it is off-screen.",
+              "mode": {
+                "name": "Mode",
+                "desc": "Follow keeps the points on the instances as they move. Move once only places the points now.",
                 "items": {
-                  "disabled": "Disabled",
-                  "enabled": "Enabled"
+                  "pinned": "Follow",
+                  "once": "Move once"
                 }
               }
             }
           },
-          "SetAllPointsSize": {
-            "list-name": "Set size of all points",
-            "display-text": "Set {my} size of all points to ({0}, {1})",
-            "description": "Set the width (texture width per segment: 0 = automatic, a value fixes it) and height (line thickness) of every point. Use -1 to keep a value.",
-            "params": {
-              "width": {
-                "name": "Width",
-                "desc": "Texture width per segment, in pixels: 0 = automatic, a value fixes it, -1 = keep."
-              },
-              "height": {
-                "name": "Height",
-                "desc": "The line thickness, in pixels, or -1 to keep."
-              }
-            }
-          },
-          "SetPointPosition": {
-            "list-name": "Set point position",
-            "display-text": "Set {my} point {0} position to ({1}, {2}, {3})",
-            "description": "Set the position and Z elevation of a point. Setting a point past the end adds points up to it.",
+          "PinPointToObject": {
+            "list-name": "Pin point to object",
+            "display-text": "Pin {my} point {0} to {1} ({3} {2}, {4})",
+            "description": "Attach a point to an object so it follows it. If the point does not exist yet, it is added.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to pin. The first point is 0."
               },
-              "x": {
-                "name": "X",
-                "desc": "The X co-ordinate of the point."
+              "object": {
+                "name": "Object",
+                "desc": "The object to pin the point to."
               },
-              "y": {
-                "name": "Y",
-                "desc": "The Y co-ordinate of the point."
+              "imagePoint": {
+                "name": "Image point",
+                "desc": "The image point name or number, where 0 is the origin. For a 3D model, the bone or mesh name."
               },
-              "z": {
-                "name": "Z elevation",
-                "desc": "The Z elevation of the point (relative to the object in relative space, layout Z elevation in absolute space)."
+              "face": {
+                "name": "Attach to",
+                "desc": "Leave as Image point for most objects. The other options are for 3D shapes and 3D models.",
+                "items": {
+                  "none": "Image point",
+                  "back": "Back face image point",
+                  "front": "Front face image point",
+                  "left": "Left face image point",
+                  "right": "Right face image point",
+                  "top": "Top face image point",
+                  "bottom": "Bottom face image point",
+                  "bone": "3D model bone",
+                  "mesh": "3D model mesh"
+                }
+              },
+              "mode": {
+                "name": "Mode",
+                "desc": "Follow keeps the point on the object as it moves. Move once only places the point now.",
+                "items": {
+                  "pinned": "Follow",
+                  "once": "Move once"
+                }
               }
             }
           },
-          "SetPointSize": {
-            "list-name": "Set point size",
-            "display-text": "Set {my} point {0} size to ({1}, {2})",
-            "description": "Set a point's width (texture width of the segment starting at it: 0 = automatic, a value fixes it so the image stretches with the segment) and height (line thickness). Use -1 to keep a value.",
+          "SetPointToNode": {
+            "list-name": "Set point to 3D model node (old)",
+            "display-text": "Set {my} point {0} to {2} node {3} of {1}",
+            "description": "Deprecated: use Pin point to object with Attach to set to 3D model bone or mesh instead. Move a point to the position of a mesh or bone node of the first picked 3D model instance, including its Z elevation.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to change. The first point is 0."
               },
-              "width": {
-                "name": "Width",
-                "desc": "Texture width of the segment, in pixels: 0 = automatic (constant density), a value fixes it, -1 = keep."
+              "object": {
+                "name": "Object",
+                "desc": "The 3D model object to take the node from."
               },
-              "height": {
-                "name": "Height",
-                "desc": "The line thickness at this point, in pixels, or -1 to keep."
+              "nodeType": {
+                "name": "Node type",
+                "desc": "Whether the node name refers to a mesh or a bone.",
+                "items": {
+                  "mesh": "Mesh",
+                  "bone": "Bone"
+                }
+              },
+              "name": {
+                "name": "Node name",
+                "desc": "The name of the node."
+              }
+            }
+          },
+          "UnpinPoint": {
+            "list-name": "Unpin point",
+            "display-text": "Unpin {my} point {0}",
+            "description": "Stop a point following its object. The point stays where it is.",
+            "params": {
+              "index": {
+                "name": "Index",
+                "desc": "The point to unpin. The first point is 0. Use -1 for all points."
               }
             }
           },
@@ -515,22 +417,22 @@
               },
               "z": {
                 "name": "Z elevation",
-                "desc": "The Z elevation of the point (relative to the object in relative space, layout Z elevation in absolute space)."
+                "desc": "The Z elevation of the point. Leave at 0 for 2D."
               },
               "height": {
                 "name": "Height",
-                "desc": "The line thickness at this point, in pixels (like the object height)."
+                "desc": "The thickness of the line at this point, in pixels."
               }
             }
           },
           "InsertPoint": {
             "list-name": "Insert point",
             "display-text": "Insert {my} point {0} at ({1}, {2}, {3}) with height {4}",
-            "description": "Insert a point at an index, moving later points up by one.",
+            "description": "Insert a point anywhere in the line. Use 0 to add to the start.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index to insert at."
+                "desc": "Where to insert the point. The first point is 0; later points move up by one."
               },
               "x": {
                 "name": "X",
@@ -542,37 +444,37 @@
               },
               "z": {
                 "name": "Z elevation",
-                "desc": "The Z elevation of the point (relative to the object in relative space, layout Z elevation in absolute space)."
+                "desc": "The Z elevation of the point. Leave at 0 for 2D."
               },
               "height": {
                 "name": "Height",
-                "desc": "The line thickness at this point, in pixels (like the object height)."
+                "desc": "The thickness of the line at this point, in pixels."
               }
             }
           },
           "RemovePoint": {
             "list-name": "Remove point",
             "display-text": "Remove {my} point {0}",
-            "description": "Remove the point at an index. A line always keeps at least two points.",
+            "description": "Remove a point. A line always keeps at least two points.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to remove. The first point is 0."
               }
             }
           },
-          "SetEnabled": {
-            "list-name": "Set enabled",
-            "display-text": "Set {my} {0}",
-            "description": "Enable or disable the line. While disabled the object is drawn normally.",
+          "SetAllPointsSize": {
+            "list-name": "Set size of all points (old)",
+            "display-text": "Set {my} size of all points to ({0}, {1})",
+            "description": "Deprecated: use Set point size with point -1 instead. Set the width (texture width per segment: 0 = automatic, a value fixes it) and height (line thickness) of every point. Use -1 to keep a value.",
             "params": {
-              "state": {
-                "name": "State",
-                "desc": "Whether the line is enabled.",
-                "items": {
-                  "disabled": "Disabled",
-                  "enabled": "Enabled"
-                }
+              "width": {
+                "name": "Width",
+                "desc": "Texture width per segment, in pixels: 0 = automatic, a value fixes it, -1 = keep."
+              },
+              "height": {
+                "name": "Height",
+                "desc": "The line thickness, in pixels, or -1 to keep."
               }
             }
           },
@@ -586,40 +488,126 @@
                 "desc": "The new number of points (at least 2)."
               }
             }
-          }
-        },
-        "conditions": {
-          "OnMeshRebuilt": {
-            "list-name": "On line updated",
-            "display-text": "On {my} line updated",
-            "description": "Triggered after the line's mesh has been updated.",
-            "params": {}
           },
-          "OnPointCountChanged": {
-            "list-name": "On point count changed",
-            "display-text": "On {my} point count changed",
-            "description": "Triggered when a point is added or removed.",
-            "params": {}
-          },
-          "ComparePointCount": {
-            "list-name": "Compare point count",
-            "display-text": "{my} point count {0} {1}",
-            "description": "Compare the number of points in the line.",
+          "SetPointPosition": {
+            "list-name": "Set point position",
+            "display-text": "Set {my} point {0} position to ({1}, {2}, {3})",
+            "description": "Move a point. If the point does not exist yet, it is added.",
             "params": {
-              "cmp": {
-                "name": "Comparison",
-                "desc": "How to compare the point count."
+              "index": {
+                "name": "Index",
+                "desc": "The point to change. The first point is 0."
               },
-              "count": {
-                "name": "Count",
-                "desc": "The number of points to compare to."
+              "x": {
+                "name": "X",
+                "desc": "The X co-ordinate of the point."
+              },
+              "y": {
+                "name": "Y",
+                "desc": "The Y co-ordinate of the point."
+              },
+              "z": {
+                "name": "Z elevation",
+                "desc": "The Z elevation of the point. Leave at 0 for 2D."
               }
             }
           },
+          "SetPointSize": {
+            "list-name": "Set point size (old)",
+            "display-text": "Set {my} point {0} size to ({1}, {2})",
+            "description": "Deprecated: use Set point size instead. Set a point's width (texture width of the segment starting at it: 0 = automatic, a value fixes it so the image stretches with the segment) and height (line thickness). Use -1 to keep a value.",
+            "params": {
+              "index": {
+                "name": "Index",
+                "desc": "The point to change. The first point is 0."
+              },
+              "width": {
+                "name": "Width",
+                "desc": "Texture width of the segment, in pixels: 0 = automatic (constant density), a value fixes it, -1 = keep."
+              },
+              "height": {
+                "name": "Height",
+                "desc": "The line thickness at this point, in pixels, or -1 to keep."
+              }
+            }
+          },
+          "SetPointsSize": {
+            "list-name": "Set point size",
+            "display-text": "Set {my} point {0} height to {1}, image width {2}",
+            "description": "Set how thick the line is at one point, or at every point.",
+            "params": {
+              "index": {
+                "name": "Index",
+                "desc": "The point to change. The first point is 0. Use -1 for all points."
+              },
+              "height": {
+                "name": "Height",
+                "desc": "The thickness of the line at the point, in pixels. Use -1 to leave it unchanged."
+              },
+              "imageWidth": {
+                "name": "Image width",
+                "desc": "How much of the image to draw between this point and the next, in pixels. 0 repeats the image evenly; any other value stretches it to fit. Use -1 to leave it unchanged."
+              }
+            }
+          },
+          "SetWave": {
+            "list-name": "Set wave",
+            "display-text": "Set {my} wave to magnitude {0}, wavelength {1}, period {2}, {3}, {4}",
+            "description": "Make the line ripple, like the Sine behavior.",
+            "params": {
+              "magnitude": {
+                "name": "Magnitude",
+                "desc": "How far the line moves either side, in pixels. 0 turns the wave off."
+              },
+              "wavelength": {
+                "name": "Wavelength",
+                "desc": "The length of one full wave along the line, in pixels."
+              },
+              "period": {
+                "name": "Period",
+                "desc": "The duration of one wave cycle, in seconds. 0 keeps the wave still; a negative value reverses it."
+              },
+              "movement": {
+                "name": "Movement",
+                "desc": "The direction the line moves in.",
+                "items": {
+                  "x_only": "Horizontal",
+                  "y_only": "Vertical",
+                  "both": "Horizontal and vertical",
+                  "perpendicular": "Across the line",
+                  "z_only": "Z elevation"
+                }
+              },
+              "shape": {
+                "name": "Wave",
+                "desc": "The wave shape.",
+                "items": {
+                  "sine": "Sine",
+                  "triangle": "Triangle",
+                  "sawtooth": "Sawtooth",
+                  "reverse_sawtooth": "Reverse sawtooth",
+                  "square": "Square"
+                }
+              }
+            }
+          },
+          "SetWaveMagnitude": {
+            "list-name": "Set wave magnitude",
+            "display-text": "Set {my} wave magnitude to {0}",
+            "description": "Set how far the wave moves the line. Change it over time to fade a wave in or out.",
+            "params": {
+              "magnitude": {
+                "name": "Magnitude",
+                "desc": "How far the line moves either side, in pixels. 0 turns the wave off."
+              }
+            }
+          }
+        },
+        "conditions": {
           "IsCoordSpace": {
-            "list-name": "Compare co-ordinate space",
+            "list-name": "Compare co-ordinate space (old)",
             "display-text": "{my} co-ordinate space is {0}",
-            "description": "True if the line uses the given co-ordinate space.",
+            "description": "Deprecated: hidden from new events, but still works. True if the line uses the given co-ordinate space.",
             "params": {
               "space": {
                 "name": "Co-ordinate space",
@@ -637,21 +625,48 @@
             "description": "True if the line is currently enabled.",
             "params": {}
           },
+          "OnMeshRebuilt": {
+            "list-name": "On line updated",
+            "display-text": "On {my} line updated",
+            "description": "Triggered after the line has been redrawn with new points or settings.",
+            "params": {}
+          },
           "IsPointPinned": {
             "list-name": "Is point pinned",
             "display-text": "{my} point {0} is pinned",
-            "description": "True if the point is following a pinned instance.",
+            "description": "True if the point is following an object.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to check. The first point is 0."
               }
             }
           },
+          "ComparePointCount": {
+            "list-name": "Compare point count",
+            "display-text": "{my} point count {0} {1}",
+            "description": "Compare the number of points in the line.",
+            "params": {
+              "cmp": {
+                "name": "Comparison",
+                "desc": "How to compare the point count."
+              },
+              "count": {
+                "name": "Count",
+                "desc": "The number of points to compare to."
+              }
+            }
+          },
+          "OnPointCountChanged": {
+            "list-name": "On point count changed",
+            "display-text": "On {my} point count changed",
+            "description": "Triggered when a point is added or removed.",
+            "params": {}
+          },
           "IsWaveActive": {
-            "list-name": "Is wave active",
+            "list-name": "Is wave active (old)",
             "display-text": "{my} wave is active",
-            "description": "True if the wave magnitude is greater than 0.",
+            "description": "Deprecated: compare the WaveMagnitude expression with 0 instead. True if the wave magnitude is greater than 0.",
             "params": {}
           }
         },
@@ -661,6 +676,11 @@
             "description": "The length of the line, in pixels.",
             "params": {}
           },
+          "TextureLength": {
+            "translated-name": "TextureLength",
+            "description": "How much of the image is drawn along the line, in pixels, including the ends. Close to LineLength unless some points have a fixed image width.",
+            "params": {}
+          },
           "PointCount": {
             "translated-name": "PointCount",
             "description": "The number of points in the line.",
@@ -668,21 +688,21 @@
           },
           "PointHeight": {
             "translated-name": "PointHeight",
-            "description": "The line thickness at a point, in pixels.",
+            "description": "The thickness of the line at a point, in pixels.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to get. The first point is 0."
               }
             }
           },
           "PointWidth": {
             "translated-name": "PointWidth",
-            "description": "The texture width of the segment starting at a point, in pixels: its fixed width if set, otherwise its current length.",
+            "description": "How much of the image is drawn between a point and the next, in pixels.",
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to get. The first point is 0."
               }
             }
           },
@@ -692,7 +712,7 @@
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to get. The first point is 0."
               }
             }
           },
@@ -702,7 +722,7 @@
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to get. The first point is 0."
               }
             }
           },
@@ -712,14 +732,9 @@
             "params": {
               "index": {
                 "name": "Index",
-                "desc": "The zero-based index of the point."
+                "desc": "The point to get. The first point is 0."
               }
             }
-          },
-          "TextureLength": {
-            "translated-name": "TextureLength",
-            "description": "The texture length of the line, in pixels (the object width after Auto-fit). Equals LineLength unless some segments have a fixed width.",
-            "params": {}
           },
           "Wavelength": {
             "translated-name": "Wavelength",
@@ -728,12 +743,12 @@
           },
           "WaveMagnitude": {
             "translated-name": "WaveMagnitude",
-            "description": "How far the wave pushes points, in pixels.",
+            "description": "How far the wave moves the line either side, in pixels. 0 if there is no wave.",
             "params": {}
           },
           "WavePeriod": {
             "translated-name": "WavePeriod",
-            "description": "Seconds per wave cycle (0 = still).",
+            "description": "The duration of one wave cycle, in seconds.",
             "params": {}
           }
         }
